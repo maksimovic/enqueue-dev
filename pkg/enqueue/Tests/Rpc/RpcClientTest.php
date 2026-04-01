@@ -218,7 +218,7 @@ class RpcClientTest extends TestCase
 
         $context = $this->getMockBuilder(Context::class)
             ->disableOriginalConstructor()
-            ->setMethods(['deleteQueue'])
+            ->addMethods(['deleteQueue'])
             ->getMockForAbstractClass()
         ;
 
@@ -311,7 +311,7 @@ class RpcClientTest extends TestCase
             ->willReturn($replyMessage)
         ;
 
-        $rpc = $this->getMockBuilder(RpcClient::class)->disableOriginalConstructor()->setMethods(['callAsync'])->getMock();
+        $rpc = $this->getMockBuilder(RpcClient::class)->disableOriginalConstructor()->onlyMethods(['callAsync'])->getMock();
         $rpc
             ->expects($this->once())
             ->method('callAsync')

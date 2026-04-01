@@ -44,19 +44,9 @@ class RdKafkaDriverTest extends TestCase
         $context = $this->createContextMock();
 
         $context
-            ->expects($this->at(0))
+            ->expects($this->exactly(2))
             ->method('createQueue')
-            ->willReturn($routerTopic)
-        ;
-        $context
-            ->expects($this->at(1))
-            ->method('createQueue')
-            ->willReturn($routerQueue)
-        ;
-        $context
-            ->expects($this->at(2))
-            ->method('createQueue')
-            ->willReturn($processorTopic)
+            ->willReturnOnConsecutiveCalls($routerTopic, $processorTopic)
         ;
 
         $driver = new RdKafkaDriver(

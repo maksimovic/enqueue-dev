@@ -129,7 +129,7 @@ class LimitsExtensionsCommandTraitTest extends TestCase
         }
     }
 
-    public function provideNicenessValues(): \Generator
+    public static function provideNicenessValues(): \Generator
     {
         yield [1, true];
         yield ['1', true];

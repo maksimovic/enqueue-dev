@@ -39,15 +39,16 @@ class RouteRecipientListProcessorTest extends TestCase
         ;
 
         $producerMock = $this->createProducerMock();
+        $sendMatcher = $this->exactly(2);
         $producerMock
-            ->expects($this->at(0))
+            ->expects($sendMatcher)
             ->method('send')
-            ->with($this->identicalTo($fooRecipient->getDestination()), $this->identicalTo($fooRecipient->getMessage()))
-        ;
-        $producerMock
-            ->expects($this->at(1))
-            ->method('send')
-            ->with($this->identicalTo($barRecipient->getDestination()), $this->identicalTo($barRecipient->getMessage()))
+            ->willReturnCallback(function ($destination, $message) use ($sendMatcher, $fooRecipient, $barRecipient) {
+                match ($sendMatcher->numberOfInvocations()) {
+                    1 => $this->assertSame($fooRecipient->getDestination(), $destination) ?: $this->assertSame($fooRecipient->getMessage(), $message),
+                    2 => $this->assertSame($barRecipient->getDestination(), $destination) ?: $this->assertSame($barRecipient->getMessage(), $message),
+                };
+            })
         ;
 
         $sessionMock = $this->createContextMock();

@@ -323,7 +323,6 @@ final class QueueConsumer implements QueueConsumerInterface
             } while ($prev = $wrapper->getPrevious());
 
             $prev = new \ReflectionProperty($wrapper instanceof \Exception ? \Exception::class : \Error::class, 'previous');
-            $prev->setAccessible(true);
             $prev->setValue($wrapper, $exception);
 
             throw $e;

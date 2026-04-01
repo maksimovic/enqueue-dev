@@ -148,17 +148,25 @@ class FallbackSubscriptionConsumerTest extends TestCase
         $fifthMessage = $this->createMessageStub('fifth');
 
         $fooConsumer = $this->createConsumerStub('foo_queue');
+        $fooResults = [null, $firstMessage, null, $secondMessage, $thirdMessage];
+        $fooIndex = 0;
         $fooConsumer
             ->expects($this->any())
             ->method('receiveNoWait')
-            ->willReturnOnConsecutiveCalls(null, $firstMessage, null, $secondMessage, $thirdMessage)
+            ->willReturnCallback(function () use (&$fooIndex, $fooResults) {
+                return $fooResults[$fooIndex++] ?? null;
+            })
         ;
 
         $barConsumer = $this->createConsumerStub('bar_queue');
+        $barResults = [$fourthMessage, null, null, $fifthMessage];
+        $barIndex = 0;
         $barConsumer
             ->expects($this->any())
             ->method('receiveNoWait')
-            ->willReturnOnConsecutiveCalls($fourthMessage, null, null, $fifthMessage)
+            ->willReturnCallback(function () use (&$barIndex, $barResults) {
+                return $barResults[$barIndex++] ?? null;
+            })
         ;
 
         $actualOrder = [];

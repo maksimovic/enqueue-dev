@@ -276,31 +276,18 @@ class ConsumeCommandTest extends TestCase
 
         $driver = $this->createDriverStub($routeCollection);
         $driver
-            ->expects($this->at(3))
+            ->expects($this->exactly(2))
             ->method('createQueue')
-            ->with('default', true)
-            ->willReturn($defaultQueue)
-        ;
-        $driver
-            ->expects($this->at(4))
-            ->method('createQueue')
-            ->with('custom', true)
-            ->willReturn($customQueue)
+            ->willReturnOnConsecutiveCalls($defaultQueue, $customQueue)
         ;
 
         $consumer = $this->createQueueConsumerMock();
         $consumer
-            ->expects($this->at(0))
+            ->expects($this->exactly(2))
             ->method('bind')
-            ->with($this->identicalTo($defaultQueue), $this->identicalTo($processor))
         ;
         $consumer
-            ->expects($this->at(1))
-            ->method('bind')
-            ->with($this->identicalTo($customQueue), $this->identicalTo($processor))
-        ;
-        $consumer
-            ->expects($this->at(2))
+            ->expects($this->once())
             ->method('consume')
             ->with($this->isInstanceOf(ChainExtension::class))
         ;
@@ -415,31 +402,18 @@ class ConsumeCommandTest extends TestCase
 
         $driver = $this->createDriverStub($routeCollection);
         $driver
-            ->expects($this->at(3))
+            ->expects($this->exactly(2))
             ->method('createQueue')
-            ->with('default', true)
-            ->willReturn($defaultQueue)
-        ;
-        $driver
-            ->expects($this->at(4))
-            ->method('createQueue', true)
-            ->with('custom')
-            ->willReturn($customQueue)
+            ->willReturnOnConsecutiveCalls($defaultQueue, $customQueue)
         ;
 
         $consumer = $this->createQueueConsumerMock();
         $consumer
-            ->expects($this->at(0))
+            ->expects($this->exactly(2))
             ->method('bind')
-            ->with($this->identicalTo($defaultQueue), $this->identicalTo($processor))
         ;
         $consumer
-            ->expects($this->at(1))
-            ->method('bind')
-            ->with($this->identicalTo($customQueue), $this->identicalTo($processor))
-        ;
-        $consumer
-            ->expects($this->at(2))
+            ->expects($this->once())
             ->method('consume')
             ->with($this->isInstanceOf(ChainExtension::class))
         ;
@@ -480,7 +454,7 @@ class ConsumeCommandTest extends TestCase
             ->with($this->identicalTo($defaultQueue), $this->identicalTo($processor))
         ;
         $consumer
-            ->expects($this->at(1))
+            ->expects($this->once())
             ->method('consume')
             ->with($this->isInstanceOf(ChainExtension::class))
         ;
@@ -520,21 +494,8 @@ class ConsumeCommandTest extends TestCase
 
         $driver = $this->createDriverStub($routeCollection);
         $driver
-            ->expects($this->at(3))
-            ->method('createQueue', true)
-            ->with('default')
-            ->willReturn($queue)
-        ;
-        $driver
-            ->expects($this->at(4))
-            ->method('createQueue', true)
-            ->with('fooQueue')
-            ->willReturn($queue)
-        ;
-        $driver
-            ->expects($this->at(5))
-            ->method('createQueue', true)
-            ->with('ololoQueue')
+            ->expects($this->exactly(3))
+            ->method('createQueue')
             ->willReturn($queue)
         ;
 

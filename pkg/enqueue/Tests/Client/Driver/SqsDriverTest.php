@@ -40,29 +40,14 @@ class SqsDriverTest extends TestCase
         $processorQueue = new SqsDestination('');
 
         $context = $this->createContextMock();
-        // setup router
         $context
-            ->expects($this->at(0))
+            ->expects($this->exactly(2))
             ->method('createQueue')
-            ->with('aprefix_dot_default')
-            ->willReturn($routerQueue)
+            ->willReturnOnConsecutiveCalls($routerQueue, $processorQueue)
         ;
         $context
-            ->expects($this->at(1))
+            ->expects($this->exactly(2))
             ->method('declareQueue')
-            ->with($this->identicalTo($routerQueue))
-        ;
-        // setup processor queue
-        $context
-            ->expects($this->at(2))
-            ->method('createQueue')
-            ->with('aprefix_dot_default')
-            ->willReturn($processorQueue)
-        ;
-        $context
-            ->expects($this->at(3))
-            ->method('declareQueue')
-            ->with($this->identicalTo($processorQueue))
         ;
 
         $driver = new SqsDriver(

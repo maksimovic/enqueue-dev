@@ -70,7 +70,7 @@ class ResourcesTest extends TestCase
 
     public function testThrowsIfNoSchemesProvidedOnAddConnection()
     {
-        $connectionClass = $this->getMockClass(ConnectionFactory::class);
+        $connectionClass = get_class($this->createMock(ConnectionFactory::class));
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Schemes could not be empty.');
@@ -80,7 +80,7 @@ class ResourcesTest extends TestCase
 
     public function testThrowsIfNoPackageProvidedOnAddConnection()
     {
-        $connectionClass = $this->getMockClass(ConnectionFactory::class);
+        $connectionClass = get_class($this->createMock(ConnectionFactory::class));
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Package name could not be empty.');
@@ -104,7 +104,7 @@ class ResourcesTest extends TestCase
 
     public function testShouldAllowGetPreviouslyRegisteredConnection()
     {
-        $connectionClass = $this->getMockClass(ConnectionFactory::class);
+        $connectionClass = get_class($this->createMock(ConnectionFactory::class));
 
         Resources::addConnection(
             $connectionClass,

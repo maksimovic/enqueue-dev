@@ -21,7 +21,7 @@ class JSONTest extends TestCase
         $this->assertSame(['foo' => 'fooVal'], JSON::decode('{]'));
     }
 
-    public function nonStringDataProvider()
+    public static function nonStringDataProvider()
     {
         $resource = fopen('php://memory', 'r');
         fclose($resource);

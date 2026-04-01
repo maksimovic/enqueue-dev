@@ -62,20 +62,17 @@ class SpoolProducerTest extends TestCase
         $message->setScope('third');
 
         $realProducer = $this->createProducerMock();
+        $sendEventMatcher = $this->exactly(3);
         $realProducer
-            ->expects($this->at(0))
+            ->expects($sendEventMatcher)
             ->method('sendEvent')
-            ->with('foo_topic', 'first')
-        ;
-        $realProducer
-            ->expects($this->at(1))
-            ->method('sendEvent')
-            ->with('bar_topic', ['second'])
-        ;
-        $realProducer
-            ->expects($this->at(2))
-            ->method('sendEvent')
-            ->with('baz_topic', $this->identicalTo($message))
+            ->willReturnCallback(function ($topic, $body) use ($sendEventMatcher, $message) {
+                match ($sendEventMatcher->numberOfInvocations()) {
+                    1 => $this->assertEquals(['foo_topic', 'first'], [$topic, $body]),
+                    2 => $this->assertEquals(['bar_topic', ['second']], [$topic, $body]),
+                    3 => $this->assertSame($message, $body),
+                };
+            })
         ;
         $realProducer
             ->expects($this->never())
@@ -97,20 +94,17 @@ class SpoolProducerTest extends TestCase
         $message->setScope('third');
 
         $realProducer = $this->createProducerMock();
+        $sendCommandMatcher = $this->exactly(3);
         $realProducer
-            ->expects($this->at(0))
+            ->expects($sendCommandMatcher)
             ->method('sendCommand')
-            ->with('foo_command', 'first')
-        ;
-        $realProducer
-            ->expects($this->at(1))
-            ->method('sendCommand')
-            ->with('bar_command', ['second'])
-        ;
-        $realProducer
-            ->expects($this->at(2))
-            ->method('sendCommand')
-            ->with('baz_command', $this->identicalTo($message))
+            ->willReturnCallback(function ($command, $body) use ($sendCommandMatcher, $message) {
+                match ($sendCommandMatcher->numberOfInvocations()) {
+                    1 => $this->assertEquals(['foo_command', 'first'], [$command, $body]),
+                    2 => $this->assertEquals(['bar_command', ['second']], [$command, $body]),
+                    3 => $this->assertSame($message, $body),
+                };
+            })
         ;
 
         $producer = new SpoolProducer($realProducer);

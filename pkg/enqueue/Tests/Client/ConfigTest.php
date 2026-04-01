@@ -239,7 +239,7 @@ class ConfigTest extends TestCase
         );
     }
 
-    public function provideEmptyStrings()
+    public static function provideEmptyStrings()
     {
         yield [''];
 

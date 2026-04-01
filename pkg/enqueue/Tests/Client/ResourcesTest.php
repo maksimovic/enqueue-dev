@@ -100,7 +100,7 @@ class ResourcesTest extends TestCase
 
     public function testThrowsIfNoSchemesProvidedOnAddDriver()
     {
-        $driverClass = $this->getMockClass(DriverInterface::class);
+        $driverClass = get_class($this->createMock(DriverInterface::class));
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Schemes could not be empty.');
@@ -110,7 +110,7 @@ class ResourcesTest extends TestCase
 
     public function testThrowsIfNoPackageProvidedOnAddDriver()
     {
-        $driverClass = $this->getMockClass(DriverInterface::class);
+        $driverClass = get_class($this->createMock(DriverInterface::class));
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Packages could not be empty.');
@@ -131,7 +131,7 @@ class ResourcesTest extends TestCase
 
     public function testShouldAllowGetPreviouslyRegisteredDriver()
     {
-        $driverClass = $this->getMockClass(DriverInterface::class);
+        $driverClass = get_class($this->createMock(DriverInterface::class));
 
         Resources::addDriver(
             $driverClass,

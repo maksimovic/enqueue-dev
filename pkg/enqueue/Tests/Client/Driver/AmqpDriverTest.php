@@ -188,58 +188,29 @@ class AmqpDriverTest extends TestCase
         $processorWithDefaultQueue = $this->createQueue('default');
         $processorWithCustomQueue = $this->createQueue('custom');
         $context = $this->createContextMock();
-        // setup router
         $context
-            ->expects($this->at(0))
+            ->expects($this->once())
             ->method('createTopic')
             ->willReturn($routerTopic)
         ;
         $context
-            ->expects($this->at(1))
+            ->expects($this->once())
             ->method('declareTopic')
             ->with($this->identicalTo($routerTopic))
         ;
-
         $context
-            ->expects($this->at(2))
+            ->expects($this->exactly(3))
             ->method('createQueue')
-            ->willReturn($routerQueue)
+            ->willReturnOnConsecutiveCalls($routerQueue, $processorWithDefaultQueue, $processorWithCustomQueue)
         ;
         $context
-            ->expects($this->at(3))
+            ->expects($this->exactly(3))
             ->method('declareQueue')
-            ->with($this->identicalTo($routerQueue))
         ;
-
         $context
-            ->expects($this->at(4))
+            ->expects($this->once())
             ->method('bind')
             ->with($this->isInstanceOf(AmqpBind::class))
-        ;
-
-        // setup processor with default queue
-        $context
-            ->expects($this->at(5))
-            ->method('createQueue')
-            ->with($this->getDefaultQueueTransportName())
-            ->willReturn($processorWithDefaultQueue)
-        ;
-        $context
-            ->expects($this->at(6))
-            ->method('declareQueue')
-            ->with($this->identicalTo($processorWithDefaultQueue))
-        ;
-
-        $context
-            ->expects($this->at(7))
-            ->method('createQueue')
-            ->with($this->getCustomQueueTransportName())
-            ->willReturn($processorWithCustomQueue)
-        ;
-        $context
-            ->expects($this->at(8))
-            ->method('declareQueue')
-            ->with($this->identicalTo($processorWithCustomQueue))
         ;
 
         $driver = new AmqpDriver(

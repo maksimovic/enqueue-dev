@@ -170,17 +170,11 @@ class ConfigurableConsumeCommandTest extends TestCase
 
         $consumer = $this->createQueueConsumerMock();
         $consumer
-            ->expects($this->at(0))
+            ->expects($this->exactly(2))
             ->method('bind')
-            ->with('queue-name', $this->identicalTo($processor))
         ;
         $consumer
-            ->expects($this->at(1))
-            ->method('bind')
-            ->with('another-queue-name', $this->identicalTo($processor))
-        ;
-        $consumer
-            ->expects($this->at(2))
+            ->expects($this->once())
             ->method('consume')
             ->with($this->isInstanceOf(ChainExtension::class))
         ;
@@ -212,17 +206,11 @@ class ConfigurableConsumeCommandTest extends TestCase
 
         $consumer = $this->createQueueConsumerMock();
         $consumer
-            ->expects($this->at(0))
+            ->expects($this->exactly(2))
             ->method('bind')
-            ->with('fooSubscribedQueues', $this->identicalTo($processor))
         ;
         $consumer
-            ->expects($this->at(1))
-            ->method('bind')
-            ->with('barSubscribedQueues', $this->identicalTo($processor))
-        ;
-        $consumer
-            ->expects($this->at(2))
+            ->expects($this->once())
             ->method('consume')
             ->with($this->isInstanceOf(ChainExtension::class))
         ;

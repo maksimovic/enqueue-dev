@@ -195,15 +195,18 @@ class RabbitMqStompDriverTest extends TestCase
         $transportMessage = new StompMessage();
 
         $producer = $this->createProducerMock();
+        $deliveryDelayMatcher = $this->exactly(2);
         $producer
-            ->expects($this->at(0))
+            ->expects($deliveryDelayMatcher)
             ->method('setDeliveryDelay')
-            ->with(10000)
-        ;
-        $producer
-            ->expects($this->at(1))
-            ->method('setDeliveryDelay')
-            ->with(null)
+            ->willReturnCallback(function ($value) use ($deliveryDelayMatcher, $producer) {
+                match ($deliveryDelayMatcher->numberOfInvocations()) {
+                    1 => $this->assertSame(10000, $value),
+                    2 => $this->assertNull($value),
+                };
+
+                return $producer;
+            })
         ;
         $producer
             ->expects($this->once())
@@ -300,7 +303,7 @@ class RabbitMqStompDriverTest extends TestCase
 
         $managementClient = $this->createManagementClientMock();
         $managementClient
-            ->expects($this->at(0))
+            ->expects($this->once())
             ->method('declareExchange')
             ->with('aprefix.router', [
                 'type' => 'fanout',
@@ -309,7 +312,7 @@ class RabbitMqStompDriverTest extends TestCase
             ])
         ;
         $managementClient
-            ->expects($this->at(1))
+            ->expects($this->exactly(2))
             ->method('declareQueue')
             ->with('aprefix.default', [
                 'durable' => true,
@@ -320,20 +323,9 @@ class RabbitMqStompDriverTest extends TestCase
             ])
         ;
         $managementClient
-            ->expects($this->at(2))
+            ->expects($this->once())
             ->method('bind')
             ->with('aprefix.router', 'aprefix.default', 'aprefix.default')
-        ;
-        $managementClient
-            ->expects($this->at(3))
-            ->method('declareQueue')
-            ->with('aprefix.default', [
-                'durable' => true,
-                'auto_delete' => false,
-                'arguments' => [
-                    'x-max-priority' => 4,
-                ],
-            ])
         ;
 
         $contextMock = $this->createContextMock();
@@ -400,22 +392,35 @@ class RabbitMqStompDriverTest extends TestCase
         ]);
 
         $managementClient = $this->createManagementClientMock();
+        $declareExchangeMatcher = $this->exactly(2);
         $managementClient
-            ->expects($this->at(4))
+            ->expects($declareExchangeMatcher)
             ->method('declareExchange')
-            ->with('aprefix.default.delayed', [
-                'type' => 'x-delayed-message',
-                'durable' => true,
-                'auto_delete' => false,
-                'arguments' => [
-                    'x-delayed-type' => 'direct',
-                ],
-            ])
+            ->willReturnCallback(function (string $name, array $options) use ($declareExchangeMatcher) {
+                if ($declareExchangeMatcher->numberOfInvocations() === 2) {
+                    $this->assertSame('aprefix.default.delayed', $name);
+                    $this->assertSame([
+                        'type' => 'x-delayed-message',
+                        'durable' => true,
+                        'auto_delete' => false,
+                        'arguments' => [
+                            'x-delayed-type' => 'direct',
+                        ],
+                    ], $options);
+                }
+            })
         ;
+        $bindMatcher = $this->exactly(2);
         $managementClient
-            ->expects($this->at(5))
+            ->expects($bindMatcher)
             ->method('bind')
-            ->with('aprefix.default.delayed', 'aprefix.default', 'aprefix.default')
+            ->willReturnCallback(function (string $exchange, string $queue, string $routingKey) use ($bindMatcher) {
+                if ($bindMatcher->numberOfInvocations() === 2) {
+                    $this->assertSame('aprefix.default.delayed', $exchange);
+                    $this->assertSame('aprefix.default', $queue);
+                    $this->assertSame('aprefix.default', $routingKey);
+                }
+            })
         ;
 
         $config = Config::create(

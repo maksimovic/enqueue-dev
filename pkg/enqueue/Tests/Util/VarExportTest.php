@@ -15,7 +15,7 @@ class VarExportTest extends TestCase
         $this->assertSame($expected, (string) new VarExport($value));
     }
 
-    public function provideValues()
+    public static function provideValues()
     {
         return [
             ['aString', "'aString'"],
